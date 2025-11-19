@@ -1,0 +1,83 @@
+# @package _global_
+#
+# First configuration file for DNA experiments with the RF proxy
+
+defaults:
+   - override /env: seqs/dna
+   - override /gflownet: trajectorybalance
+   - override /proxy: dna/motifs_rf
+   - override /logger: wandb
+   - override /user: alex
+
+device: cpu
+
+# Environment
+env:
+  min_length: 30
+  max_length: 30
+  proxy_fmt: "onehot-np"
+  # Buffer
+  buffer:
+    data_path: null
+    train: null
+    test:
+      type: random
+      n: 1000
+      output_csv: dna_test.csv
+      output_pkl: dna_test.pkl
+  # Consider changing this to boltzmann
+  reward_func: boltzmann
+  reward_beta: 1
+
+# Proxy
+proxy:
+  ckpt_path:
+    mila: /network/scratch/h/hernanga/dna-proxies/proxy-ckpts/rf_proxy.joblib
+
+# GFlowNet hyperparameters
+gflownet:
+  # Consider increasing random_action_prob for higher diversity
+  random_action_prob: 0.05
+  optimizer:
+    batch_size:
+      forward: 100
+    # Do explore the learning rate (lr)
+    lr: 0.001
+    z_dim: 16
+    lr_z_mult: 100
+    n_train_steps: 10000
+
+# Policy
+policy:
+  forward:
+    type: mlp
+    n_hid: 256
+    n_layers: 3
+    checkpoint: forward
+  backward:
+    type: mlp
+    n_hid: 256
+    n_layers: 3
+    shared_weights: False
+    checkpoint: backward
+
+# WandB
+logger:
+  do:
+    online: True
+  lightweight: True
+  project_name: "dna"
+  tags: 
+    - gflownet
+    - discrete
+    - dna
+  test:
+    period: 1000
+    n: 1000
+  checkpoints:
+    period: 1000
+
+# Hydra
+hydra:
+  run:
+    dir: ${user.logdir.root}/debug/dna/${now:%Y-%m-%d_%H-%M-%S}

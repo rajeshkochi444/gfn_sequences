@@ -1,0 +1,6 @@
+_target_: gflownet.proxy.dna.motifs_rf.MotifsRF
+
+ckpt_path:
+  mila: /home/mila/r/rajesh.raju/work/GFN/DNA_Dataset/dna_rf_model_2025.joblib
+  rajesh: ...
+  mohammed: ...

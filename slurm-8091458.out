@@ -1,0 +1,188 @@
+Date:     Mon Nov 10 08:36:27 PM EST 2025
+Hostname: cn-f003.server.mila.quebec
+Starting at Mon Nov 10 08:36:27 PM EST 2025
+/home/mila/r/rajesh.raju/work/GFN/gflownet-dev-copy/gflownet/utils/common.py:192: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(forward_final, map_location=set_device(device))
+/home/mila/r/rajesh.raju/work/GFN/gflownet-dev-copy/gflownet/utils/common.py:198: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  torch.load(backward_final, map_location=set_device(device))
+Arguments:
+	run_path           : /network/scratch/r/rajesh.raju/logs/gflownet/debug/dna/2025-11-07_12-50-48/
+	n_samples          : 1000
+	sampling_batch_size: 100
+	output_dir         : None
+	print_config       : True
+	samples_only       : False
+	randominit         : False
+	device             : cpu
+device: cpu
+float_precision: 32
+n_samples: 1000
+seed: 0
+env:
+  _target_: gflownet.envs.seqs.dna.DNA
+  reward_func: boltzmann
+  reward_min: 1.0e-08
+  reward_beta: 10
+  reward_norm: 1.0
+  reward_norm_std_mult: 0.0
+  proxy_state_format: oracle
+  skip_mask_check: false
+  conditional: false
+  continuous: false
+  buffer:
+    replay_capacity: 1000
+    train: null
+    test:
+      path: null
+      type: random
+      'n': 5000
+      output_csv: dna_test.csv
+      output_pkl: dna_test.pkl
+    data_path: null
+  id: dna
+  min_length: 30
+  max_length: 30
+  proxy_fmt: onehot-np
+gflownet:
+  _target_: gflownet.gflownet.GFlowNetAgent
+  seed: 0
+  optimizer:
+    loss: trajectorybalance
+    lr: 0.001
+    lr_decay_period: 1000000
+    lr_decay_gamma: 0.5
+    method: adam
+    early_stopping: 0.0
+    ema_alpha: 0.5
+    adam_beta1: 0.9
+    adam_beta2: 0.999
+    sgd_momentum: 0.9
+    batch_size:
+      forward: 100
+      backward_dataset: 0
+      backward_replay: 25
+    train_to_sample_ratio: 1
+    n_train_steps: 10000
+    bootstrap_tau: 0.0
+    clip_grad_norm: 0.0
+    lr_z_mult: 100
+    z_dim: 16
+  batch_reward: true
+  mask_invalid_actions: true
+  temperature_logits: 1.0
+  random_action_prob: 0.05
+  pct_offline: 0.0
+  replay_capacity: 0
+  replay_sampling: weighted
+  num_empirical_loss: 200000
+  oracle:
+    'n': 500
+  sample_only: false
+  active_learning: false
+policy:
+  _target_: gflownet.policy.base.Policy
+  shared: null
+  forward:
+    type: mlp
+    n_hid: 256
+    n_layers: 3
+    checkpoint: forward
+    reload_ckpt: false
+  backward:
+    shared_weights: false
+    checkpoint: backward
+    reload_ckpt: false
+    type: mlp
+    n_hid: 256
+    n_layers: 3
+proxy:
+  _target_: gflownet.proxy.dna.motifs_rf.MotifsRF
+  ckpt_path:
+    mila: /home/mila/r/rajesh.raju/work/GFN/dna_rf_model_2025.joblib
+    rajesh: '...'
+    mohammed: '...'
+logger:
+  _target_: gflownet.utils.logger.Logger
+  do:
+    online: true
+    times: false
+  project_name: dna
+  train:
+    period: 1
+  test:
+    first_it: true
+    period: 1000
+    'n': 1000
+    kde:
+      bandwidth: 0.1
+      kernel: gaussian
+    n_top_k: 5000
+    top_k: 100
+    top_k_period: -1
+    n_trajs_logprobs: 10
+    logprobs_batch_size: 100
+    max_data_logprobs: 100000.0
+  oracle:
+    period: 100000
+    k:
+    - 1
+    - 10
+    - 100
+  checkpoints:
+    period: 1000
+  logdir:
+    root: ./logs
+    ckpts: ckpts
+    overwrite: true
+  debug: false
+  lightweight: true
+  progress: true
+  context: '0'
+  tags:
+  - gflownet
+  - discrete
+  - dna
+user:
+  logdir:
+    root: /network/scratch/r/rajesh.raju/logs/gflownet
+  data:
+    root: /home/mila/r/rajesh.raju/gflownet/data
+
+
+            Important: offline trajectories will NOT be sampled. In order to sample
+            offline trajectories, the train configuration of the buffer should be
+            complete and feasible and an output pkl file should be defined in
+            env.buffer.train.output_pkl.
+            
+
+Test data
+	Mean score: -0.30901800018399955
+	Std score: 0.08417025904560539
+	Min score: -0.6200000047683716
+	Max score: -0.07999999821186066
+
+Loading checkpoint of forward model: /network/scratch/r/rajesh.raju/logs/gflownet/debug/dna/2025-11-07_12-50-48/4ba881db/ckpts/forward_0_iter009000.ckpt
+
+
+Loading checkpoint of backward model: /network/scratch/r/rajesh.raju/logs/gflownet/debug/dna/2025-11-07_12-50-48/4ba881db/ckpts/backward_0_iter009000.ckpt
+
+  0%|          | 0/5000 [00:00<?, ?it/s]  2%|▏         | 100/5000 [00:17<14:17,  5.71it/s]  4%|▍         | 200/5000 [00:34<13:59,  5.72it/s]  6%|▌         | 300/5000 [00:52<13:45,  5.69it/s]  8%|▊         | 400/5000 [01:10<13:29,  5.68it/s] 10%|█         | 500/5000 [01:27<13:12,  5.68it/s] 12%|█▏        | 600/5000 [01:45<12:58,  5.66it/s] 14%|█▍        | 700/5000 [02:03<12:42,  5.64it/s] 16%|█▌        | 800/5000 [02:21<12:24,  5.64it/s] 18%|█▊        | 900/5000 [02:38<12:06,  5.65it/s] 20%|██        | 1000/5000 [02:56<11:48,  5.65it/s] 22%|██▏       | 1100/5000 [03:14<11:29,  5.65it/s] 24%|██▍       | 1200/5000 [03:32<11:12,  5.65it/s] 26%|██▌       | 1300/5000 [03:49<10:55,  5.64it/s] 28%|██▊       | 1400/5000 [04:07<10:38,  5.64it/s] 30%|███       | 1500/5000 [04:25<10:20,  5.64it/s] 32%|███▏      | 1600/5000 [04:43<10:03,  5.63it/s] 34%|███▍      | 1700/5000 [05:00<09:45,  5.63it/s] 36%|███▌      | 1800/5000 [05:18<09:28,  5.63it/s] 38%|███▊      | 1900/5000 [05:36<09:11,  5.62it/s] 40%|████      | 2000/5000 [05:54<08:54,  5.62it/s] 42%|████▏     | 2100/5000 [06:12<08:36,  5.62it/s] 44%|████▍     | 2200/5000 [06:29<08:18,  5.62it/s] 46%|████▌     | 2300/5000 [06:47<08:00,  5.62it/s] 48%|████▊     | 2400/5000 [07:05<07:42,  5.63it/s] 50%|█████     | 2500/5000 [07:23<07:24,  5.63it/s] 52%|█████▏    | 2600/5000 [07:40<07:06,  5.63it/s] 54%|█████▍    | 2700/5000 [07:58<06:48,  5.62it/s] 56%|█████▌    | 2800/5000 [08:16<06:31,  5.62it/s] 58%|█████▊    | 2900/5000 [08:34<06:14,  5.61it/s] 60%|██████    | 3000/5000 [08:52<05:56,  5.61it/s] 62%|██████▏   | 3100/5000 [09:10<05:38,  5.61it/s] 64%|██████▍   | 3200/5000 [09:28<05:21,  5.60it/s] 66%|██████▌   | 3300/5000 [09:45<05:03,  5.60it/s] 68%|██████▊   | 3400/5000 [10:03<04:45,  5.61it/s] 70%|███████   | 3500/5000 [10:21<04:27,  5.60it/s] 72%|███████▏  | 3600/5000 [10:39<04:09,  5.61it/s] 74%|███████▍  | 3700/5000 [10:57<03:51,  5.62it/s] 76%|███████▌  | 3800/5000 [11:14<03:33,  5.62it/s] 78%|███████▊  | 3900/5000 [11:32<03:15,  5.64it/s] 80%|████████  | 4000/5000 [11:50<02:57,  5.65it/s] 82%|████████▏ | 4100/5000 [12:07<02:39,  5.65it/s] 84%|████████▍ | 4200/5000 [12:25<02:21,  5.65it/s] 86%|████████▌ | 4300/5000 [12:43<02:04,  5.64it/s] 88%|████████▊ | 4400/5000 [13:01<01:46,  5.64it/s] 90%|█████████ | 4500/5000 [13:18<01:28,  5.64it/s] 92%|█████████▏| 4600/5000 [13:36<01:10,  5.64it/s] 94%|█████████▍| 4700/5000 [13:54<00:53,  5.64it/s] 96%|█████████▌| 4800/5000 [14:12<00:35,  5.63it/s] 98%|█████████▊| 4900/5000 [14:29<00:17,  5.63it/s] 98%|█████████▊| 4900/5000 [14:47<00:18,  5.52it/s]
+output_dir:  /network/scratch/r/rajesh.raju/logs/gflownet/debug/dna/2025-11-07_12-50-48/figures
+Saved figures to /network/scratch/r/rajesh.raju/logs/gflownet/debug/dna/2025-11-07_12-50-48/figures
+L1: -1.0
+KL: -1.0
+JSD: -1.0
+Corr (exp(logp), rewards): 0.9300837633070547
+Var (log(R) - logp): 0.08160681277513504
+NLL: 41.92658615112305
+Sampling 1000 forward trajectories from GFlowNet in batches of 100
+  0%|          | 0/10 [00:00<?, ?it/s] 10%|█         | 1/10 [00:00<00:08,  1.04it/s] 20%|██        | 2/10 [00:02<00:09,  1.20s/it] 30%|███       | 3/10 [00:03<00:07,  1.09s/it] 40%|████      | 4/10 [00:04<00:06,  1.03s/it] 50%|█████     | 5/10 [00:05<00:05,  1.00s/it] 60%|██████    | 6/10 [00:06<00:03,  1.02it/s] 70%|███████   | 7/10 [00:07<00:02,  1.03it/s] 80%|████████  | 8/10 [00:08<00:02,  1.01s/it] 90%|█████████ | 9/10 [00:09<00:00,  1.01it/s]100%|██████████| 10/10 [00:10<00:00,  1.04s/it]100%|██████████| 10/10 [00:10<00:00,  1.03s/it]
+Concatenating sample CSVs
+  0%|          | 0/10 [00:00<?, ?it/s]100%|██████████| 10/10 [00:00<00:00, 634.28it/s]
+  0%|          | 0/10 [00:00<?, ?it/s]100%|██████████| 10/10 [00:00<00:00, 150.04it/s]
+Delete temporary files? (y/n)Traceback (most recent call last):
+  File "/home/mila/r/rajesh.raju/work/GFN/gflownet-dev-copy/scripts/eval_gflownet.py", line 225, in <module>
+    main(args)
+  File "/home/mila/r/rajesh.raju/work/GFN/gflownet-dev-copy/scripts/eval_gflownet.py", line 213, in main
+    if "y" in input("Delete temporary files? (y/n)"):
+EOFError: EOF when reading a line

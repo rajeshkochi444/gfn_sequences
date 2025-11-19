@@ -1,0 +1,20 @@
+defaults:
+  - base
+
+_target_: gflownet.envs.seqs.dna.DNA
+
+id: dna
+# Min and max length
+min_length: 30
+max_length: 30
+# Proxy format
+proxy_fmt: "transformer"
+# Buffer
+buffer:
+  data_path: null
+  train: null
+  test:
+    type: random
+    n: 1000
+    output_csv: dna_transformer_energy.csv
+    output_pkl: dna_transformer_energy.pkl
